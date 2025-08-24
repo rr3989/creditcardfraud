@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Prediction Results</title>
+<style>
+    body {
+        font-family: 'Inter', sans-serif; /* Using Inter font as per instructions */
+        background-color: #e0f7fa; /* A softer cyan */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh; /* Full viewport height */
+        margin: 0;
+        flex-direction: column;
+    }
+    center {
+        background-color: #ffffff;
+        padding: 40px 60px;
+        border-radius: 15px; /* Rounded corners */
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); /* Subtle shadow */
+        text-align: center;
+        max-width: 90%; /* Responsive width */
+        width: 500px; /* Max width for larger screens */
+    }
+    h1 {
+        color: #00796b; /* Darker teal for heading */
+        margin-bottom: 30px;
+        font-size: 2.5em; /* Larger heading */
+    }
+    .login-button {
+        padding: 15px 30px;
+        background-color: #00bcd4; /* Bright cyan button */
+        color: white;
+        border: none;
+        border-radius: 10px; /* More rounded corners for button */
+        cursor: pointer;
+        font-size: 1.2em;
+        font-weight: bold;
+        transition: background-color 0.3s ease, transform 0.2s ease; /* Smooth transitions */
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    .login-button:hover {
+        background-color: #0097a7; /* Darker cyan on hover */
+        transform: translateY(-2px); /* Slight lift effect */
+    }
+    .login-button:active {
+        transform: translateY(0); /* Press effect */
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+</style>
+
+</head>
+<body bgcolor="cyan">
+<center>
+    <h1>Prediction Results</h1>
+
+{% if prediction %}
+    {% for row in prediction %}
+        <div>
+            Transaction ID: {{ row.TransactionID }} - Prediction: {{ row.Fraud_Prediction }}
+        </div>
+    {% endfor %}
+{% elif result is defined %}
+    <div>
+        Result - {{ result }}
+    </div>
+{% else %}
+    <div>
+        No prediction data available.
+    </div>
+{% endif %}
+
+    <p><a href="/dashboard">Dashboard</a></p>
+
+</center>
+</body>
+</html>

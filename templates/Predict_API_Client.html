@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predict Transaction (API Client)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f9ff;
+        }
+        .container {
+            max-width: 600px;
+        }
+        textarea {
+            resize: vertical; /* Allow vertical resizing */
+            min-height: 100px; /* Minimum height */
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen bg-gray-100">
+    <div class="container bg-white p-8 rounded-lg shadow-xl w-full">
+        <h2 class="text-3xl font-bold text-center text-gray-800 mb-6">Enter Transaction Details:</h2>
+
+        <div class="mb-4">
+            <label for="transactionInput" class="block text-gray-700 text-sm font-bold mb-2">
+                Transaction Data (Comma-separated numbers):
+            </label>
+            <textarea
+                id="transactionInput"
+                class="shadow appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-blue-500 transition duration-300"
+                placeholder="e.g., 1.2, 0.5, -0.3, ..., 150.0"
+                rows="5"
+            ></textarea>
+            <p class="text-sm text-gray-500 mt-1">
+                Enter the numerical features for a single transaction, separated by commas.
+            </p>
+        </div>
+
+        <button
+            id="validateButton"
+            class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg focus:outline-none focus:shadow-outline transition duration-300 w-full text-lg"
+        >
+            Validate Transaction
+        </button>
+
+        <div id="resultArea" class="mt-8 p-4 bg-gray-50 rounded-lg border border-gray-200 hidden">
+            <h3 class="text-xl font-semibold text-gray-800 mb-2">Prediction Result:</h3>
+            <p id="predictionText" class="text-lg text-gray-900"></p>
+            <p id="errorText" class="text-lg text-red-600 hidden"></p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('validateButton').addEventListener('click', async () => {
+            const inputElement = document.getElementById('transactionInput');
+            const resultArea = document.getElementById('resultArea');
+            const predictionText = document.getElementById('predictionText');
+            const errorText = document.getElementById('errorText');
+
+            predictionText.textContent = '';
+            errorText.textContent = '';
+            errorText.classList.add('hidden');
+            resultArea.classList.add('hidden');
+
+            const rawInput = inputElement.value.trim();
+
+            if (!rawInput) {
+                errorText.textContent = 'Please enter transaction data.';
+                errorText.classList.remove('hidden');
+                resultArea.classList.remove('hidden');
+                return;
+            }
+
+            // Parse the comma-separated string into an array of numbers
+            const transactionData = rawInput.split(',').map(s => parseFloat(s.trim()));
+
+            // Basic validation: Check if all parsed values are numbers
+            if (transactionData.some(isNaN)) {
+                errorText.textContent = 'Invalid data. Please enter only comma-separated numbers.';
+                errorText.classList.remove('hidden');
+                resultArea.classList.remove('hidden');
+                return;
+            }
+
+            // Show loading state
+            predictionText.textContent = 'Processing...';
+            resultArea.classList.remove('hidden');
+            document.getElementById('validateButton').disabled = true;
+            document.getElementById('validateButton').classList.add('opacity-50', 'cursor-not-allowed');
+
+
+            try {
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ transaction_data: transactionData }),
+                });
+
+                const result = await response.json();
+
+                if (response.ok) { // Check if the response status is 2xx
+                    predictionText.textContent = `Prediction: ${result.prediction}`;
+                    // You can also display raw_prediction if needed:
+                    // predictionText.textContent += ` (Raw: ${result.raw_prediction})`;
+                } else {
+                    // Handle API errors (e.g., 400, 500)
+                    errorText.textContent = `Error: ${result.error || 'Unknown error'}`;
+                    errorText.classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error('Fetch error:', error);
+                errorText.textContent = 'Network error or server unreachable.';
+                errorText.classList.remove('hidden');
+            } finally {
+                document.getElementById('validateButton').disabled = false;
+                document.getElementById('validateButton').classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        });
+    </script>
+</body>
+</html>
